@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EA Factory — Strategy Builder</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --surface3: #2d333b;
+      --border: #30363d;
+      --border2: #444c56;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #d2a8ff;
+      --accent4: #ffa657;
+      --accent5: #f85149;
+      --text: #c9d1d9;
+      --text-dim: #8b949e;
+      --text-bright: #f0f6fc;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV ─────────────────────────────── */
+    nav {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 32px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 200;
+    }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg,#58a6ff,#3fb950);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+    .logo-text { font-size: 16px; font-weight: 700; color: var(--text-bright); }
+    .nav-sep { color: var(--border2); }
+    .nav-page { font-size: 15px; color: var(--accent); font-weight: 600; }
+    .nav-right { margin-left: auto; display: flex; gap: 8px; }
+    .btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-ghost {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-primary { background: var(--accent); color: #0d1117; }
+    .btn-green  { background: var(--accent2); color: #0d1117; }
+
+    /* ── STEP PROGRESS BAR ───────────────── */
+    .steps-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+    }
+    .steps {
+      display: flex;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 8px;
+      position: relative;
+      cursor: pointer;
+    }
+    .step::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 50%;
+      width: 1px; height: 40%;
+      transform: translateY(-50%);
+      background: var(--border);
+    }
+    .step:last-child::after { display: none; }
+    .step-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      color: var(--text-dim);
+      transition: all 0.2s;
+    }
+    .step.active .step-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0d1117;
+    }
+    .step.done .step-num {
+      background: var(--accent2);
+      border-color: var(--accent2);
+      color: #0d1117;
+    }
+    .step-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+      white-space: nowrap;
+    }
+    .step.active .step-label { color: var(--accent); font-weight: 600; }
+    .step.done .step-label  { color: var(--accent2); }
+
+    /* ── MAIN LAYOUT ─────────────────────── */
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr 360px;
+      flex: 1;
+      min-height: 0;
+      height: calc(100vh - 112px);
+    }
+
+    /* ── LEFT PANEL ──────────────────────── */
+    .panel-left {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-section {
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-section-title {
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      background: var(--surface2);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .indicator-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .indicator-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: grab;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      font-size: 13px;
+    }
+    .indicator-item:hover {
+      background: var(--surface2);
+      border-color: var(--border);
+    }
+    .indicator-item.dragging {
+      opacity: 0.4;
+    }
+    .ind-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .ind-name { font-weight: 500; color: var(--text); flex: 1; }
+    .ind-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .tag-trend { background: rgba(88,166,255,0.15); color: var(--accent); }
+    .tag-osc   { background: rgba(255,166,87,0.15); color: var(--accent4); }
+    .tag-vol   { background: rgba(210,168,255,0.15); color: var(--accent3); }
+    .tag-price { background: rgba(63,185,80,0.15);  color: var(--accent2); }
+
+    /* ── CENTER CANVAS ───────────────────── */
+    .panel-center {
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Strategy Info */
+    .strategy-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .strategy-header h2 {
+      font-size: 18px; font-weight: 700; color: var(--text-bright);
+      margin-bottom: 4px;
+    }
+    .strategy-header p { font-size: 13px; color: var(--text-dim); }
+    .strategy-meta {
+      display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap;
+    }
+    .meta-select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .meta-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      width: 160px;
+    }
+    .meta-input::placeholder { color: var(--text-dim); }
+
+    /* Condition Block */
+    .condition-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cond-header {
+      padding: 14px 20px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cond-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .cond-badge.buy  { background: rgba(63,185,80,0.2); color: var(--accent2); }
+    .cond-badge.sell { background: rgba(248,81,73,0.2); color: var(--accent5); }
+    .cond-badge.exit { background: rgba(255,166,87,0.2); color: var(--accent4); }
+    .cond-title { font-size: 14px; font-weight: 700; color: var(--text-bright); flex: 1; }
+    .logic-toggle {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .logic-btn {
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      transition: all 0.15s;
+    }
+    .logic-btn.active {
+      background: var(--accent);
+      color: #0d1117;
+    }
+    .cond-body { padding: 16px 20px; }
+    .cond-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cond-row {
+      display: grid;
+      grid-template-columns: 28px 1fr auto auto auto 28px;
+      align-items: center;
+      gap: 8px;
+    }
+    .cond-index {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      color: var(--text-dim);
+    }
+    .cond-select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .operator-select {
+      background: var(--surface2);
+      border: 1px solid rgba(88,166,255,0.3);
+      color: var(--accent);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .value-input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      width: 80px;
+    }
+    .cond-type-badge {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .cond-del {
+      width: 24px; height: 24px;
+      border-radius: 4px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+    .cond-del:hover { background: rgba(248,81,73,0.15); color: var(--accent5); border-color: rgba(248,81,73,0.3); }
+    .cond-logic-label {
+      padding: 4px 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .add-cond-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-top: 10px;
+      background: var(--surface2);
+      border: 1px dashed var(--border2);
+      border-radius: 6px;
+      color: var(--text-dim);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      width: 100%;
+    }
+    .add-cond-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,0.05); }
+
+    /* Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--border2);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(88,166,255,0.05);
+      color: var(--accent);
+    }
+    .drop-zone-icon { font-size: 24px; margin-bottom: 6px; }
+
+    /* Risk Management */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 20px;
+    }
+    .risk-field label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .risk-input-wrap {
+      display: flex;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .risk-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    .risk-unit {
+      padding: 8px 10px;
+      background: var(--surface3);
+      border-left: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex; align-items: center;
+      white-space: nowrap;
+    }
+
+    /* ── RIGHT PANEL — CODE PREVIEW ──────── */
+    .panel-right {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .code-header {
+      padding: 12px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .code-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      flex: 1;
+    }
+    .code-lang-toggle {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+    }
+    .lang-btn.active { background: var(--accent); color: #0d1117; }
+    .code-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    pre {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .kw  { color: #ff7b72; }
+    .fn  { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .num { color: #ffa657; }
+    .cm  { color: #8b949e; }
+    .op  { color: #79c0ff; }
+    .var { color: #c9d1d9; }
+    .type{ color: #3fb950; }
+
+    .code-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .copy-badge {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex; align-items: center; gap: 4px;
+    }
+
+    /* ── FLOW DIAGRAM ────────────────────── */
+    .flow-diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .flow-node {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      text-align: center;
+      min-width: 90px;
+      flex-shrink: 0;
+    }
+    .flow-node.highlight { border-color: var(--accent); background: rgba(88,166,255,0.1); }
+    .flow-node-icon { font-size: 18px; }
+    .flow-node-label { font-size: 11px; font-weight: 600; color: var(--text); margin-top: 4px; }
+    .flow-node-sub   { font-size: 10px; color: var(--text-dim); }
+    .flow-arr { padding: 0 8px; color: var(--text-dim); font-size: 16px; flex-shrink: 0; }
+
+    /* ── RESPONSIVE ──────────────────────── */
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 220px 1fr; }
+      .panel-right { display: none; }
+    }
+    @media (max-width: 768px) {
+      .app { grid-template-columns: 1fr; }
+      .panel-left { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="index.html">
+    <div class="logo-icon">⚙️</div>
+    <span class="logo-text">EA Factory</span>
+  </a>
+  <span class="nav-sep">/</span>
+  <span class="nav-page">Strategy Builder</span>
+  <div class="nav-right">
+    <button class="btn btn-ghost">💾 Save Draft</button>
+    <button class="btn btn-green" id="generateBtn">⚡ Generate EA</button>
+  </div>
+</nav>
+
+<!-- STEP PROGRESS -->
+<div class="steps-bar">
+  <div class="steps">
+    <div class="step done" data-step="1">
+      <div class="step-num">✓</div>
+      <div class="step-label">ตั้งชื่อ & Symbol</div>
+    </div>
+    <div class="step active" data-step="2">
+      <div class="step-num">2</div>
+      <div class="step-label">กำหนด Conditions</div>
+    </div>
+    <div class="step" data-step="3">
+      <div class="step-num">3</div>
+      <div class="step-label">Risk Management</div>
+    </div>
+    <div class="step" data-step="4">
+      <div class="step-num">4</div>
+      <div class="step-label">Review Code</div>
+    </div>
+    <div class="step" data-step="5">
+      <div class="step-num">5</div>
+      <div class="step-label">Export EA</div>
+    </div>
+  </div>
+</div>
+
+<!-- APP LAYOUT -->
+<div class="app">
+
+  <!-- LEFT: INDICATOR PALETTE -->
+  <div class="panel-left">
+    <div class="panel-section">
+      <div class="panel-section-title">📦 Indicators</div>
+      <div class="indicator-list">
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#58a6ff"></div>
+          <span class="ind-name">Moving Average</span>
+          <span class="ind-tag tag-trend">Trend</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#58a6ff"></div>
+          <span class="ind-name">EMA</span>
+          <span class="ind-tag tag-trend">Trend</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#ffa657"></div>
+          <span class="ind-name">RSI</span>
+          <span class="ind-tag tag-osc">Oscillator</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#ffa657"></div>
+          <span class="ind-name">MACD</span>
+          <span class="ind-tag tag-osc">Oscillator</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#ffa657"></div>
+          <span class="ind-name">Stochastic</span>
+          <span class="ind-tag tag-osc">Oscillator</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#ffa657"></div>
+          <span class="ind-name">CCI</span>
+          <span class="ind-tag tag-osc">Oscillator</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#d2a8ff"></div>
+          <span class="ind-name">Bollinger Bands</span>
+          <span class="ind-tag tag-vol">Volatility</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#d2a8ff"></div>
+          <span class="ind-name">ATR</span>
+          <span class="ind-tag tag-vol">Volatility</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#3fb950"></div>
+          <span class="ind-name">Price Action</span>
+          <span class="ind-tag tag-price">Price</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#3fb950"></div>
+          <span class="ind-name">Candlestick Pattern</span>
+          <span class="ind-tag tag-price">Price</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#3fb950"></div>
+          <span class="ind-name">Support / Resistance</span>
+          <span class="ind-tag tag-price">Price</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-section-title">⏰ Time Filter</div>
+      <div class="indicator-list">
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#8b949e"></div>
+          <span class="ind-name">Trading Session</span>
+          <span class="ind-tag tag-trend">Filter</span>
+        </div>
+        <div class="indicator-item" draggable="true">
+          <div class="ind-dot" style="background:#8b949e"></div>
+          <span class="ind-name">Day of Week</span>
+          <span class="ind-tag tag-trend">Filter</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: BUILDER CANVAS -->
+  <div class="panel-center">
+
+    <!-- Strategy Header -->
+    <div class="strategy-header">
+      <h2>🎯 EMA Crossover + RSI Filter</h2>
+      <p>Strategy ที่กำลังสร้าง — drag indicator จากซ้ายมาวางใน conditions ด้านล่าง</p>
+      <div class="strategy-meta">
+        <select class="meta-select">
+          <option>XAUUSD</option>
+          <option>EURUSD</option>
+          <option>USDJPY</option>
+          <option>GBPUSD</option>
+        </select>
+        <select class="meta-select">
+          <option>H1</option>
+          <option>M15</option>
+          <option>M30</option>
+          <option>H4</option>
+          <option>D1</option>
+        </select>
+        <input class="meta-input" type="text" placeholder="ชื่อ Strategy..." value="EMA Cross RSI" />
+      </div>
+    </div>
+
+    <!-- FLOW DIAGRAM -->
+    <div class="flow-diagram">
+      <div class="flow-title">🔄 Automation Flow</div>
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="flow-node-icon">📝</div>
+          <div class="flow-node-label">Define Rules</div>
+          <div class="flow-node-sub">Conditions</div>
+        </div>
+        <div class="flow-arr">→</div>
+        <div class="flow-node highlight">
+          <div class="flow-node-icon">🔧</div>
+          <div class="flow-node-label">Logic Builder</div>
+          <div class="flow-node-sub">AND / OR</div>
+        </div>
+        <div class="flow-arr">→</div>
+        <div class="flow-node">
+          <div class="flow-node-icon">⚙️</div>
+          <div class="flow-node-label">Code Gen</div>
+          <div class="flow-node-sub">MQL4/5</div>
+        </div>
+        <div class="flow-arr">→</div>
+        <div class="flow-node">
+          <div class="flow-node-icon">🧪</div>
+          <div class="flow-node-label">Backtest</div>
+          <div class="flow-node-sub">MT4/MT5</div>
+        </div>
+        <div class="flow-arr">→</div>
+        <div class="flow-node">
+          <div class="flow-node-icon">🚀</div>
+          <div class="flow-node-label">Deploy EA</div>
+          <div class="flow-node-sub">Live / Demo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUY CONDITIONS -->
+    <div class="condition-section">
+      <div class="cond-header">
+        <span class="cond-badge buy">BUY</span>
+        <span class="cond-title">Entry Long Conditions</span>
+        <div class="logic-toggle">
+          <button class="logic-btn active">AND</button>
+          <button class="logic-btn">OR</button>
+        </div>
+      </div>
+      <div class="cond-body">
+        <div class="cond-rows" id="buyConditions">
+
+          <div class="cond-row">
+            <div class="cond-index">1</div>
+            <select class="cond-select">
+              <option>EMA(9)</option>
+              <option>EMA(21)</option>
+              <option>EMA(50)</option>
+              <option>MA(200)</option>
+            </select>
+            <select class="operator-select">
+              <option>Cross Above ↗</option>
+              <option>Cross Below ↘</option>
+              <option>&gt;</option>
+              <option>&lt;</option>
+            </select>
+            <select class="cond-select" style="width:120px">
+              <option>EMA(21)</option>
+              <option>EMA(50)</option>
+              <option>MA(200)</option>
+              <option>Price</option>
+            </select>
+            <span class="cond-type-badge" style="background:rgba(88,166,255,0.1);color:#58a6ff">Trend</span>
+            <button class="cond-del">✕</button>
+          </div>
+
+          <div class="cond-logic-label">AND</div>
+
+          <div class="cond-row">
+            <div class="cond-index">2</div>
+            <select class="cond-select">
+              <option>RSI(14)</option>
+              <option>RSI(9)</option>
+              <option>RSI(21)</option>
+            </select>
+            <select class="operator-select">
+              <option>&gt;</option>
+              <option>&lt;</option>
+              <option>=</option>
+              <option>Cross Above ↗</option>
+            </select>
+            <input class="value-input" type="number" value="50" />
+            <span class="cond-type-badge" style="background:rgba(255,166,87,0.1);color:#ffa657">Filter</span>
+            <button class="cond-del">✕</button>
+          </div>
+
+          <div class="cond-logic-label">AND</div>
+
+          <div class="cond-row">
+            <div class="cond-index">3</div>
+            <select class="cond-select">
+              <option>RSI(14)</option>
+              <option>Stochastic</option>
+              <option>MACD</option>
+            </select>
+            <select class="operator-select">
+              <option>&lt;</option>
+              <option>&gt;</option>
+              <option>Cross Above ↗</option>
+            </select>
+            <input class="value-input" type="number" value="70" />
+            <span class="cond-type-badge" style="background:rgba(255,166,87,0.1);color:#ffa657">Filter</span>
+            <button class="cond-del">✕</button>
+          </div>
+
+        </div>
+        <button class="add-cond-btn" onclick="addCondition('buy')">
+          <span>＋</span> เพิ่ม Condition
+        </button>
+        <div class="drop-zone" style="margin-top:8px" id="buyDrop">
+          <div class="drop-zone-icon">📥</div>
+          Drag indicator มาวางที่นี่
+        </div>
+      </div>
+    </div>
+
+    <!-- SELL CONDITIONS -->
+    <div class="condition-section">
+      <div class="cond-header">
+        <span class="cond-badge sell">SELL</span>
+        <span class="cond-title">Entry Short Conditions</span>
+        <div class="logic-toggle">
+          <button class="logic-btn active">AND</button>
+          <button class="logic-btn">OR</button>
+        </div>
+      </div>
+      <div class="cond-body">
+        <div class="cond-rows">
+          <div class="cond-row">
+            <div class="cond-index">1</div>
+            <select class="cond-select">
+              <option>EMA(9)</option>
+              <option>EMA(21)</option>
+            </select>
+            <select class="operator-select">
+              <option>Cross Below ↘</option>
+              <option>Cross Above ↗</option>
+            </select>
+            <select class="cond-select" style="width:120px">
+              <option>EMA(21)</option>
+              <option>EMA(50)</option>
+            </select>
+            <span class="cond-type-badge" style="background:rgba(88,166,255,0.1);color:#58a6ff">Trend</span>
+            <button class="cond-del">✕</button>
+          </div>
+          <div class="cond-logic-label">AND</div>
+          <div class="cond-row">
+            <div class="cond-index">2</div>
+            <select class="cond-select">
+              <option>RSI(14)</option>
+            </select>
+            <select class="operator-select">
+              <option>&lt;</option>
+              <option>&gt;</option>
+            </select>
+            <input class="value-input" type="number" value="50" />
+            <span class="cond-type-badge" style="background:rgba(255,166,87,0.1);color:#ffa657">Filter</span>
+            <button class="cond-del">✕</button>
+          </div>
+        </div>
+        <button class="add-cond-btn">
+          <span>＋</span> เพิ่ม Condition
+        </button>
+      </div>
+    </div>
+
+    <!-- EXIT CONDITIONS -->
+    <div class="condition-section">
+      <div class="cond-header">
+        <span class="cond-badge exit">EXIT</span>
+        <span class="cond-title">Exit & Take Profit / Stop Loss</span>
+      </div>
+      <div class="risk-grid">
+        <div class="risk-field">
+          <label>Take Profit</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="150" />
+            <div class="risk-unit">pips</div>
+          </div>
+        </div>
+        <div class="risk-field">
+          <label>Stop Loss</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="80" />
+            <div class="risk-unit">pips</div>
+          </div>
+        </div>
+        <div class="risk-field">
+          <label>Trailing Stop</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="30" />
+            <div class="risk-unit">pips</div>
+          </div>
+        </div>
+        <div class="risk-field">
+          <label>Breakeven At</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="50" />
+            <div class="risk-unit">pips</div>
+          </div>
+        </div>
+        <div class="risk-field">
+          <label>Lot Size</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="0.01" step="0.01" />
+            <div class="risk-unit">lots</div>
+          </div>
+        </div>
+        <div class="risk-field">
+          <label>Risk per Trade</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="1" />
+            <div class="risk-unit">% balance</div>
+          </div>
+        </div>
+        <div class="risk-field">
+          <label>Max Open Trades</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="3" />
+            <div class="risk-unit">trades</div>
+          </div>
+        </div>
+        <div class="risk-field">
+          <label>Magic Number</label>
+          <div class="risk-input-wrap">
+            <input class="risk-input" type="number" value="12345" />
+            <div class="risk-unit">id</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end center -->
+
+  <!-- RIGHT: CODE PREVIEW -->
+  <div class="panel-right">
+    <div class="code-header">
+      <span class="code-title">💻 Generated Code</span>
+      <div class="code-lang-toggle">
+        <button class="lang-btn active">MQL4</button>
+        <button class="lang-btn">MQL5</button>
+      </div>
+    </div>
+    <div class="code-area">
+<pre id="codeOutput"><span class="cm">// ═══════════════════════════════════════</span>
+<span class="cm">// EA Factory — Auto Generated EA</span>
+<span class="cm">// Strategy : EMA Cross RSI</span>
+<span class="cm">// Symbol   : XAUUSD | TF: H1</span>
+<span class="cm">// Generated: 2026-06-20</span>
+<span class="cm">// ═══════════════════════════════════════</span>
+
+<span class="kw">#property</span> <span class="var">strict</span>
+<span class="kw">#property</span> <span class="var">copyright</span> <span class="str">"EA Factory"</span>
+<span class="kw">#property</span> <span class="var">version</span>   <span class="str">"1.00"</span>
+
+<span class="cm">// ── Input Parameters ──────────────────</span>
+<span class="kw">input</span> <span class="type">int</span>    <span class="var">FastEMA</span>   = <span class="num">9</span>;
+<span class="kw">input</span> <span class="type">int</span>    <span class="var">SlowEMA</span>   = <span class="num">21</span>;
+<span class="kw">input</span> <span class="type">int</span>    <span class="var">RSI_Period</span>= <span class="num">14</span>;
+<span class="kw">input</span> <span class="type">double</span> <span class="var">TakeProfit</span>= <span class="num">150</span>;
+<span class="kw">input</span> <span class="type">double</span> <span class="var">StopLoss</span>  = <span class="num">80</span>;
+<span class="kw">input</span> <span class="type">double</span> <span class="var">TrailStop</span> = <span class="num">30</span>;
+<span class="kw">input</span> <span class="type">double</span> <span class="var">LotSize</span>   = <span class="num">0.01</span>;
+<span class="kw">input</span> <span class="type">int</span>    <span class="var">MagicNum</span>  = <span class="num">12345</span>;
+<span class="kw">input</span> <span class="type">int</span>    <span class="var">MaxTrades</span> = <span class="num">3</span>;
+
+<span class="cm">// ── Global Variables ──────────────────</span>
+<span class="type">double</span> <span class="var">emaFast</span>, <span class="var">emaSlow</span>;
+<span class="type">double</span> <span class="var">emaFastPrev</span>, <span class="var">emaSlowPrev</span>;
+<span class="type">double</span> <span class="var">rsiVal</span>;
+
+<span class="cm">// ── OnInit ────────────────────────────</span>
+<span class="type">int</span> <span class="fn">OnInit</span>() {
+  <span class="kw">return</span>(<span class="var">INIT_SUCCEEDED</span>);
+}
+
+<span class="cm">// ── OnTick ────────────────────────────</span>
+<span class="kw">void</span> <span class="fn">OnTick</span>() {
+
+  <span class="cm">// Calculate Indicators</span>
+  <span class="var">emaFast</span>     = <span class="fn">iMA</span>(<span class="var">NULL</span>,<span class="num">0</span>,<span class="var">FastEMA</span>,<span class="num">0</span>,<span class="var">MODE_EMA</span>,<span class="var">PRICE_CLOSE</span>,<span class="num">0</span>);
+  <span class="var">emaFastPrev</span> = <span class="fn">iMA</span>(<span class="var">NULL</span>,<span class="num">0</span>,<span class="var">FastEMA</span>,<span class="num">0</span>,<span class="var">MODE_EMA</span>,<span class="var">PRICE_CLOSE</span>,<span class="num">1</span>);
+  <span class="var">emaSlow</span>     = <span class="fn">iMA</span>(<span class="var">NULL</span>,<span class="num">0</span>,<span class="var">SlowEMA</span>,<span class="num">0</span>,<span class="var">MODE_EMA</span>,<span class="var">PRICE_CLOSE</span>,<span class="num">0</span>);
+  <span class="var">emaSlowPrev</span> = <span class="fn">iMA</span>(<span class="var">NULL</span>,<span class="num">0</span>,<span class="var">SlowEMA</span>,<span class="num">0</span>,<span class="var">MODE_EMA</span>,<span class="var">PRICE_CLOSE</span>,<span class="num">1</span>);
+  <span class="var">rsiVal</span>      = <span class="fn">iRSI</span>(<span class="var">NULL</span>,<span class="num">0</span>,<span class="var">RSI_Period</span>,<span class="var">PRICE_CLOSE</span>,<span class="num">0</span>);
+
+  <span class="kw">if</span>(<span class="fn">CountTrades</span>() >= <span class="var">MaxTrades</span>) <span class="kw">return</span>;
+
+  <span class="cm">// ── BUY Signal ──────────────────────</span>
+  <span class="type">bool</span> <span class="var">emaCrossUp</span> = <span class="var">emaFastPrev</span> &lt; <span class="var">emaSlowPrev</span>
+                  &amp;&amp; <span class="var">emaFast</span>     > <span class="var">emaSlow</span>;
+  <span class="type">bool</span> <span class="var">rsiFilter</span>  = <span class="var">rsiVal</span> > <span class="num">50</span>
+                  &amp;&amp; <span class="var">rsiVal</span> &lt; <span class="num">70</span>;
+
+  <span class="kw">if</span>(<span class="var">emaCrossUp</span> &amp;&amp; <span class="var">rsiFilter</span>) {
+    <span class="fn">OpenBuy</span>();
+  }
+
+  <span class="cm">// ── SELL Signal ─────────────────────</span>
+  <span class="type">bool</span> <span class="var">emaCrossDn</span> = <span class="var">emaFastPrev</span> > <span class="var">emaSlowPrev</span>
+                  &amp;&amp; <span class="var">emaFast</span>     &lt; <span class="var">emaSlow</span>;
+  <span class="type">bool</span> <span class="var">rsiSell</span>    = <span class="var">rsiVal</span> &lt; <span class="num">50</span>;
+
+  <span class="kw">if</span>(<span class="var">emaCrossDn</span> &amp;&amp; <span class="var">rsiSell</span>) {
+    <span class="fn">OpenSell</span>();
+  }
+
+  <span class="fn">ManageTrailing</span>(<span class="var">TrailStop</span>);
+}
+
+<span class="cm">// ── Helper Functions ──────────────────</span>
+<span class="kw">void</span> <span class="fn">OpenBuy</span>() {
+  <span class="type">double</span> <span class="var">sl</span> = <span class="var">Ask</span> - <span class="var">StopLoss</span>  * <span class="var">Point</span>;
+  <span class="type">double</span> <span class="var">tp</span> = <span class="var">Ask</span> + <span class="var">TakeProfit</span> * <span class="var">Point</span>;
+  <span class="fn">OrderSend</span>(<span class="var">Symbol</span>(),<span class="var">OP_BUY</span>,<span class="var">LotSize</span>,
+             <span class="var">Ask</span>,<span class="num">3</span>,<span class="var">sl</span>,<span class="var">tp</span>,<span class="str">"EAFactory"</span>,
+             <span class="var">MagicNum</span>,<span class="num">0</span>,<span class="var">clrGreen</span>);
+}
+
+<span class="kw">void</span> <span class="fn">OpenSell</span>() {
+  <span class="type">double</span> <span class="var">sl</span> = <span class="var">Bid</span> + <span class="var">StopLoss</span>  * <span class="var">Point</span>;
+  <span class="type">double</span> <span class="var">tp</span> = <span class="var">Bid</span> - <span class="var">TakeProfit</span> * <span class="var">Point</span>;
+  <span class="fn">OrderSend</span>(<span class="var">Symbol</span>(),<span class="var">OP_SELL</span>,<span class="var">LotSize</span>,
+             <span class="var">Bid</span>,<span class="num">3</span>,<span class="var">sl</span>,<span class="var">tp</span>,<span class="str">"EAFactory"</span>,
+             <span class="var">MagicNum</span>,<span class="num">0</span>,<span class="var">clrRed</span>);
+}
+
+<span class="type">int</span> <span class="fn">CountTrades</span>() {
+  <span class="type">int</span> <span class="var">count</span> = <span class="num">0</span>;
+  <span class="kw">for</span>(<span class="type">int</span> <span class="var">i</span>=<span class="num">0</span>; <span class="var">i</span>&lt;<span class="fn">OrdersTotal</span>(); <span class="var">i</span>++) {
+    <span class="kw">if</span>(<span class="fn">OrderSelect</span>(<span class="var">i</span>,<span class="var">SELECT_BY_POS</span>)
+    &amp;&amp; <span class="fn">OrderMagicNumber</span>()==<span class="var">MagicNum</span>)
+      <span class="var">count</span>++;
+  }
+  <span class="kw">return</span> <span class="var">count</span>;
+}
+</pre>
+    </div>
+    <div class="code-footer">
+      <button class="btn btn-ghost" style="font-size:12px">📋 Copy</button>
+      <button class="btn btn-ghost" style="font-size:12px">💾 .mq4</button>
+      <button class="btn btn-primary" style="font-size:12px">⚡ Export & Backtest</button>
+    </div>
+  </div>
+
+</div><!-- end app -->
+
+<script>
+  // Step navigation
+  document.querySelectorAll('.step').forEach(step => {
+    step.addEventListener('click', () => {
+      document.querySelectorAll('.step').forEach(s => {
+        s.classList.remove('active');
+        if (parseInt(s.dataset.step) < parseInt(step.dataset.step)) {
+          s.classList.add('done');
+        } else {
+          s.classList.remove('done');
+        }
+      });
+      step.classList.add('active');
+      step.classList.remove('done');
+    });
+  });
+
+  // Logic toggle (AND/OR)
+  document.querySelectorAll('.logic-toggle').forEach(toggle => {
+    toggle.querySelectorAll('.logic-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggle.querySelectorAll('.logic-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const label = btn.textContent;
+        const section = toggle.closest('.condition-section');
+        section.querySelectorAll('.cond-logic-label').forEach(l => l.textContent = label);
+      });
+    });
+  });
+
+  // Delete condition row
+  document.addEventListener('click', e => {
+    if (e.target.classList.contains('cond-del')) {
+      const row = e.target.closest('.cond-row');
+      const next = row.nextElementSibling;
+      const prev = row.previousElementSibling;
+      if (next && next.classList.contains('cond-logic-label')) next.remove();
+      else if (prev && prev.classList.contains('cond-logic-label')) prev.remove();
+      row.remove();
+    }
+  });
+
+  // Add condition
+  function addCondition(type) {
+    const container = document.getElementById('buyConditions');
+    const label = document.createElement('div');
+    label.className = 'cond-logic-label';
+    label.textContent = 'AND';
+
+    const row = document.createElement('div');
+    row.className = 'cond-row';
+    const idx = container.querySelectorAll('.cond-row').length + 1;
+    row.innerHTML = `
+      <div class="cond-index">${idx}</div>
+      <select class="cond-select">
+        <option>— เลือก Indicator —</option>
+        <option>EMA(9)</option><option>EMA(21)</option>
+        <option>RSI(14)</option><option>MACD</option>
+        <option>Bollinger Bands</option><option>ATR</option>
+      </select>
+      <select class="operator-select">
+        <option>&gt;</option><option>&lt;</option>
+        <option>Cross Above ↗</option><option>Cross Below ↘</option>
+      </select>
+      <input class="value-input" type="number" value="0" />
+      <span class="cond-type-badge" style="background:rgba(139,148,158,0.1);color:#8b949e">—</span>
+      <button class="cond-del">✕</button>`;
+    container.appendChild(label);
+    container.appendChild(row);
+  }
+
+  // Drag & drop indicators
+  document.querySelectorAll('.indicator-item').forEach(item => {
+    item.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', item.querySelector('.ind-name').textContent);
+      item.classList.add('dragging');
+    });
+    item.addEventListener('dragend', () => item.classList.remove('dragging'));
+  });
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      const name = e.dataTransfer.getData('text/plain');
+      if (name) {
+        zone.innerHTML = `<div style="color:var(--accent2);font-weight:600">✓ เพิ่ม "${name}" แล้ว</div>`;
+        setTimeout(() => {
+          zone.innerHTML = '<div class="drop-zone-icon">📥</div>Drag indicator มาวางที่นี่';
+        }, 2000);
+        addCondition('buy');
+      }
+    });
+  });
+
+  // Generate EA button pulse
+  document.getElementById('generateBtn').addEventListener('click', () => {
+    const btn = document.getElementById('generateBtn');
+    btn.textContent = '✓ Generated!';
+    btn.style.background = '#3fb950';
+    setTimeout(() => {
+      btn.textContent = '⚡ Generate EA';
+      btn.style.background = '';
+    }, 2000);
+  });
+</script>
+</body>
+</html>

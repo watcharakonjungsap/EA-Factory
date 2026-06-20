@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EA Factory — Dashboard Guideline</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #d2a8ff;
+      --accent4: #ffa657;
+      --accent5: #f85149;
+      --text: #c9d1d9;
+      --text-dim: #8b949e;
+      --text-bright: #f0f6fc;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ─── TOP NAV ─────────────────────────────────── */
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 20px; font-weight: 700; color: var(--text-bright);
+      text-decoration: none;
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #58a6ff, #3fb950);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(88,166,255,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* ─── HERO ────────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 80px 40px 60px;
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(88,166,255,0.12), transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(63,185,80,0.15);
+      color: var(--accent2);
+      border: 1px solid rgba(63,185,80,0.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      color: var(--text-bright);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      max-width: 600px;
+      margin: 0 auto 36px;
+      color: var(--text-dim);
+      font-size: 17px;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .stat-label { font-size: 13px; color: var(--text-dim); }
+
+    /* ─── LAYOUT ──────────────────────────────────── */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+
+    section { margin-bottom: 80px; }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .section-num {
+      width: 36px; height: 36px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .section-sub { font-size: 14px; color: var(--text-dim); margin-top: 2px; }
+
+    /* ─── MODULE CARDS ────────────────────────────── */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: default;
+    }
+    .card:hover {
+      border-color: rgba(88,166,255,0.4);
+      transform: translateY(-2px);
+    }
+    .card-icon {
+      font-size: 28px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+    }
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+    .card-features {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .feat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+    .feat::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .feat.green::before { background: var(--accent2); }
+    .feat.purple::before { background: var(--accent3); }
+    .feat.orange::before { background: var(--accent4); }
+
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 16px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-plan { background: rgba(88,166,255,0.1); color: var(--accent); }
+    .status-wip  { background: rgba(255,166,87,0.1); color: var(--accent4); }
+    .status-done { background: rgba(63,185,80,0.1); color: var(--accent2); }
+
+    /* ─── WIREFRAME PREVIEW ───────────────────────── */
+    .wireframe {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .wf-bar {
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .wf-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .wf-dot.r { background: #f85149; }
+    .wf-dot.y { background: #ffa657; }
+    .wf-dot.g { background: #3fb950; }
+    .wf-title { font-size: 12px; color: var(--text-dim); margin-left: 8px; }
+    .wf-body { padding: 20px; }
+
+    /* Dashboard layout wireframe */
+    .wf-layout {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 12px;
+      min-height: 380px;
+    }
+    .wf-sidebar {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wf-nav-item {
+      background: var(--border);
+      height: 28px;
+      border-radius: 6px;
+      opacity: 0.5;
+    }
+    .wf-nav-item.active {
+      background: rgba(88,166,255,0.25);
+      opacity: 1;
+    }
+    .wf-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .wf-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .wf-stat-box {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .wf-stat-line {
+      height: 8px; border-radius: 4px;
+      background: var(--border);
+      margin-bottom: 6px;
+    }
+    .wf-stat-val {
+      height: 20px; border-radius: 4px;
+      background: rgba(88,166,255,0.2);
+      width: 60%;
+    }
+    .wf-chart-area {
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 12px;
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .wf-chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 100px;
+      margin-top: 16px;
+    }
+    .wf-bar-item {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(to top, rgba(88,166,255,0.4), rgba(88,166,255,0.1));
+    }
+    .wf-table {
+      background: var(--surface2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .wf-table-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .wf-table-row:last-child { border-bottom: none; }
+    .wf-cell {
+      height: 10px; border-radius: 3px; background: var(--border);
+    }
+    .wf-cell.green { background: rgba(63,185,80,0.3); }
+    .wf-cell.red { background: rgba(248,81,73,0.3); }
+
+    /* ─── TECH STACK ──────────────────────────────── */
+    .tech-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tech-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .tech-chip span { font-size: 16px; }
+
+    /* ─── ROADMAP ─────────────────────────────────── */
+    .roadmap {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .phase {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 20px;
+      position: relative;
+    }
+    .phase::before {
+      content: '';
+      position: absolute;
+      left: 109px;
+      top: 40px;
+      bottom: -20px;
+      width: 2px;
+      background: var(--border);
+    }
+    .phase:last-child::before { display: none; }
+    .phase-label {
+      padding-top: 16px;
+      text-align: right;
+    }
+    .phase-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .phase-tag.p1 { background: rgba(248,81,73,0.15); color: var(--accent5); }
+    .phase-tag.p2 { background: rgba(255,166,87,0.15); color: var(--accent4); }
+    .phase-tag.p3 { background: rgba(88,166,255,0.15); color: var(--accent); }
+    .phase-tag.p4 { background: rgba(63,185,80,0.15); color: var(--accent2); }
+    .phase-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      position: absolute;
+      left: 104px;
+      top: 20px;
+    }
+    .phase-dot.active { border-color: var(--accent); background: var(--accent); }
+    .phase-content {
+      padding: 16px 0 40px 20px;
+    }
+    .phase-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+    }
+    .phase-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .phase-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+    .check { color: var(--accent2); font-size: 13px; }
+    .todo  { color: var(--text-dim); font-size: 13px; }
+
+    /* ─── DATA FLOW ───────────────────────────────── */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+    .flow-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: center;
+      min-width: 120px;
+    }
+    .flow-node-icon { font-size: 24px; margin-bottom: 6px; }
+    .flow-node-label { font-size: 12px; color: var(--text); font-weight: 600; }
+    .flow-node-sub { font-size: 11px; color: var(--text-dim); }
+    .flow-arrow {
+      width: 40px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* ─── FOOTER ──────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 40px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 12px 20px; }
+      .hero { padding: 50px 20px 40px; }
+      main { padding: 40px 20px; }
+      .wf-layout { grid-template-columns: 1fr; }
+      .wf-sidebar { display: none; }
+      .wf-stats-row { grid-template-columns: repeat(2, 1fr); }
+      .phase { grid-template-columns: 80px 1fr; }
+      footer { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">⚙️</div>
+    EA Factory
+  </a>
+  <span class="nav-badge">Dashboard Guideline v1.0</span>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">📋 Product Blueprint</div>
+  <h1>สิ่งที่เราจะ<span> สร้าง</span></h1>
+  <p>Guideline และ Roadmap สำหรับ EA Factory Dashboard — ระบบบริหารจัดการ Expert Advisor สำหรับ Forex Trading แบบครบวงจร</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">8</div>
+      <div class="stat-label">หน้าหลัก</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Phase การพัฒนา</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">20+</div>
+      <div class="stat-label">ฟีเจอร์</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Data Source</div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- SECTION 1: MODULES -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">โมดูลหลักของ Dashboard</div>
+        <div class="section-sub">8 หน้าหลักที่ระบบจะมี</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Overview Dashboard</div>
+        <div class="card-desc">หน้า Home แสดงภาพรวมสุขภาพของ Portfolio ทั้งหมด</div>
+        <div class="card-features">
+          <div class="feat">Portfolio Equity Curve</div>
+          <div class="feat">Daily P&L Summary</div>
+          <div class="feat">Active EA count</div>
+          <div class="feat">Win Rate / Risk Metrics</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🤖</div>
+        <div class="card-title">EA Manager</div>
+        <div class="card-desc">บริหารจัดการ Expert Advisors — เพิ่ม ลบ แก้ไข พักงาน</div>
+        <div class="card-features">
+          <div class="feat green">EA List + Status (Live/Stopped)</div>
+          <div class="feat green">Parameter Editor</div>
+          <div class="feat green">Broker / Account Binding</div>
+          <div class="feat green">EA Version Control</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <div class="card-title">Performance Analytics</div>
+        <div class="card-desc">วิเคราะห์ผลงานแต่ละ EA เทียบ Benchmark</div>
+        <div class="card-features">
+          <div class="feat purple">Sharpe / Sortino Ratio</div>
+          <div class="feat purple">Max Drawdown Chart</div>
+          <div class="feat purple">Monthly Return Heatmap</div>
+          <div class="feat purple">Trade Distribution</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔬</div>
+        <div class="card-title">Backtest Center</div>
+        <div class="card-desc">Run & Compare backtest หลาย Strategy พร้อมกัน</div>
+        <div class="card-features">
+          <div class="feat">Backtest Job Queue</div>
+          <div class="feat">Strategy Comparison Table</div>
+          <div class="feat">Equity Curve Overlay</div>
+          <div class="feat">Parameter Optimization Grid</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📋</div>
+        <div class="card-title">Trade Journal</div>
+        <div class="card-desc">บันทึกและค้นหาประวัติ Trade ทุกรายการ</div>
+        <div class="card-features">
+          <div class="feat orange">Trade List + Filter</div>
+          <div class="feat orange">Entry/Exit Chart</div>
+          <div class="feat orange">Tag & Label System</div>
+          <div class="feat orange">Export CSV / PDF</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">Campaign Manager</div>
+        <div class="card-desc">จัดกลุ่ม EA เป็น Campaign และตั้ง Risk Budget</div>
+        <div class="card-features">
+          <div class="feat">Campaign Risk Allocation</div>
+          <div class="feat">Multi-EA Correlation</div>
+          <div class="feat">Auto Stop-Loss Campaign</div>
+          <div class="feat">Campaign P&L Dashboard</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔔</div>
+        <div class="card-title">Alert & Notification</div>
+        <div class="card-desc">ระบบแจ้งเตือนผ่าน Line / Telegram / Email</div>
+        <div class="card-features">
+          <div class="feat">Drawdown Alert</div>
+          <div class="feat">EA Disconnected Alert</div>
+          <div class="feat">Daily Report</div>
+          <div class="feat">Custom Threshold Rules</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">⚙️</div>
+        <div class="card-title">Settings & Config</div>
+        <div class="card-desc">ตั้งค่าระบบ, Broker Connection, User Management</div>
+        <div class="card-features">
+          <div class="feat">Broker API Keys</div>
+          <div class="feat">MT4/MT5 Bridge Config</div>
+          <div class="feat">User Roles & Permissions</div>
+          <div class="feat">Theme & Language</div>
+        </div>
+        <div class="card-status status-plan">📌 Planned</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: WIREFRAME -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">Layout Preview (Wireframe)</div>
+        <div class="section-sub">โครงสร้างหน้า Overview Dashboard</div>
+      </div>
+    </div>
+
+    <div class="wireframe">
+      <div class="wf-bar">
+        <div class="wf-dot r"></div>
+        <div class="wf-dot y"></div>
+        <div class="wf-dot g"></div>
+        <div class="wf-title">EA Factory — Dashboard</div>
+      </div>
+      <div class="wf-body">
+        <div class="wf-layout">
+          <!-- Sidebar -->
+          <div class="wf-sidebar">
+            <div class="wf-nav-item"></div>
+            <div class="wf-nav-item active"></div>
+            <div class="wf-nav-item"></div>
+            <div class="wf-nav-item"></div>
+            <div class="wf-nav-item"></div>
+            <div class="wf-nav-item"></div>
+            <div class="wf-nav-item"></div>
+          </div>
+          <!-- Content -->
+          <div class="wf-content">
+            <!-- Stats -->
+            <div class="wf-stats-row">
+              <div class="wf-stat-box">
+                <div class="wf-stat-line"></div>
+                <div class="wf-stat-val"></div>
+              </div>
+              <div class="wf-stat-box">
+                <div class="wf-stat-line"></div>
+                <div class="wf-stat-val" style="background:rgba(63,185,80,0.25)"></div>
+              </div>
+              <div class="wf-stat-box">
+                <div class="wf-stat-line"></div>
+                <div class="wf-stat-val" style="background:rgba(248,81,73,0.2)"></div>
+              </div>
+              <div class="wf-stat-box">
+                <div class="wf-stat-line"></div>
+                <div class="wf-stat-val" style="background:rgba(210,168,255,0.25)"></div>
+              </div>
+            </div>
+            <!-- Chart -->
+            <div class="wf-chart-area">
+              <div class="wf-stat-line" style="width:40%"></div>
+              <div class="wf-chart-bars">
+                <div class="wf-bar-item" style="height:45%"></div>
+                <div class="wf-bar-item" style="height:60%"></div>
+                <div class="wf-bar-item" style="height:40%"></div>
+                <div class="wf-bar-item" style="height:75%"></div>
+                <div class="wf-bar-item" style="height:55%"></div>
+                <div class="wf-bar-item" style="height:80%"></div>
+                <div class="wf-bar-item" style="height:65%"></div>
+                <div class="wf-bar-item" style="height:90%"></div>
+                <div class="wf-bar-item" style="height:70%"></div>
+                <div class="wf-bar-item" style="height:85%"></div>
+                <div class="wf-bar-item" style="height:60%"></div>
+                <div class="wf-bar-item" style="height:95%"></div>
+              </div>
+            </div>
+            <!-- Table -->
+            <div class="wf-table">
+              <div class="wf-table-row">
+                <div class="wf-cell" style="width:80%"></div>
+                <div class="wf-cell" style="width:60%"></div>
+                <div class="wf-cell green" style="width:50%"></div>
+                <div class="wf-cell" style="width:40%"></div>
+              </div>
+              <div class="wf-table-row">
+                <div class="wf-cell" style="width:70%"></div>
+                <div class="wf-cell" style="width:55%"></div>
+                <div class="wf-cell green" style="width:45%"></div>
+                <div class="wf-cell" style="width:35%"></div>
+              </div>
+              <div class="wf-table-row">
+                <div class="wf-cell" style="width:85%"></div>
+                <div class="wf-cell" style="width:50%"></div>
+                <div class="wf-cell red" style="width:40%"></div>
+                <div class="wf-cell" style="width:30%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: DATA FLOW -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">Data Flow Architecture</div>
+        <div class="section-sub">ข้อมูลไหลจากไหน ไปไหน</div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-node">
+        <div class="flow-node-icon">🖥️</div>
+        <div class="flow-node-label">MT4 / MT5</div>
+        <div class="flow-node-sub">Broker Terminal</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-icon">🔌</div>
+        <div class="flow-node-label">Bridge API</div>
+        <div class="flow-node-sub">REST / WebSocket</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-icon">🗄️</div>
+        <div class="flow-node-label">Database</div>
+        <div class="flow-node-sub">Trade History</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-icon">⚙️</div>
+        <div class="flow-node-label">Backend API</div>
+        <div class="flow-node-sub">Analytics Engine</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-icon">🌐</div>
+        <div class="flow-node-label">Dashboard</div>
+        <div class="flow-node-sub">Web Frontend</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: TECH STACK -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Technology Stack</div>
+        <div class="section-sub">เทคโนโลยีที่วางแผนจะใช้</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">🎨 Frontend</div>
+        <div class="tech-grid">
+          <div class="tech-chip"><span>⚛️</span> React / Next.js</div>
+          <div class="tech-chip"><span>🎨</span> Tailwind CSS</div>
+          <div class="tech-chip"><span>📊</span> TradingView Charts</div>
+          <div class="tech-chip"><span>🔄</span> WebSocket</div>
+          <div class="tech-chip"><span>📦</span> Zustand</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">🔧 Backend</div>
+        <div class="tech-grid">
+          <div class="tech-chip"><span>🐍</span> Python FastAPI</div>
+          <div class="tech-chip"><span>🐘</span> PostgreSQL</div>
+          <div class="tech-chip"><span>⚡</span> Redis Cache</div>
+          <div class="tech-chip"><span>🐳</span> Docker</div>
+          <div class="tech-chip"><span>📡</span> MT4/MT5 API</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: ROADMAP -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">Development Roadmap</div>
+        <div class="section-sub">แผนการพัฒนา 4 Phase</div>
+      </div>
+    </div>
+
+    <div class="roadmap">
+      <div class="phase">
+        <div class="phase-label"><span class="phase-tag p1">Phase 1</span></div>
+        <div class="phase-dot active"></div>
+        <div class="phase-content">
+          <div class="phase-title">Foundation — Core Infrastructure</div>
+          <div class="phase-items">
+            <div class="phase-item"><span class="todo">○</span> Project Setup & Architecture</div>
+            <div class="phase-item"><span class="todo">○</span> Database Schema Design</div>
+            <div class="phase-item"><span class="todo">○</span> Authentication System</div>
+            <div class="phase-item"><span class="todo">○</span> MT4/MT5 Bridge Connection</div>
+            <div class="phase-item"><span class="todo">○</span> Basic Trade Import</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="phase-tag p2">Phase 2</span></div>
+        <div class="phase-dot"></div>
+        <div class="phase-content">
+          <div class="phase-title">Core Dashboard — Data Visualization</div>
+          <div class="phase-items">
+            <div class="phase-item"><span class="todo">○</span> Overview Dashboard UI</div>
+            <div class="phase-item"><span class="todo">○</span> EA Manager Page</div>
+            <div class="phase-item"><span class="todo">○</span> Trade Journal</div>
+            <div class="phase-item"><span class="todo">○</span> Basic Performance Charts</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="phase-tag p3">Phase 3</span></div>
+        <div class="phase-dot"></div>
+        <div class="phase-content">
+          <div class="phase-title">Analytics — Advanced Features</div>
+          <div class="phase-items">
+            <div class="phase-item"><span class="todo">○</span> Performance Analytics Module</div>
+            <div class="phase-item"><span class="todo">○</span> Backtest Center</div>
+            <div class="phase-item"><span class="todo">○</span> Campaign Manager</div>
+            <div class="phase-item"><span class="todo">○</span> Risk Management Tools</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="phase">
+        <div class="phase-label"><span class="phase-tag p4">Phase 4</span></div>
+        <div class="phase-dot"></div>
+        <div class="phase-content">
+          <div class="phase-title">Automation & Intelligence</div>
+          <div class="phase-items">
+            <div class="phase-item"><span class="todo">○</span> Alert & Notification System</div>
+            <div class="phase-item"><span class="todo">○</span> Auto EA Management Rules</div>
+            <div class="phase-item"><span class="todo">○</span> AI Performance Insights</div>
+            <div class="phase-item"><span class="todo">○</span> Multi-user & Permissions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: KEY METRICS -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div>
+        <div class="section-title">Key Metrics ที่ต้องแสดง</div>
+        <div class="section-sub">ข้อมูลสำคัญที่ Dashboard ต้องมี</div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-icon">💰</div>
+        <div class="card-title">Portfolio Metrics</div>
+        <div class="card-features">
+          <div class="feat">Total Equity & Balance</div>
+          <div class="feat">Daily / Weekly / Monthly P&L</div>
+          <div class="feat">Total Open Positions</div>
+          <div class="feat">Margin Usage %</div>
+          <div class="feat">Realized vs Unrealized P&L</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📉</div>
+        <div class="card-title">Risk Metrics</div>
+        <div class="card-features">
+          <div class="feat purple">Max Drawdown (%)</div>
+          <div class="feat purple">Current Drawdown</div>
+          <div class="feat purple">Sharpe Ratio</div>
+          <div class="feat purple">Risk/Reward Ratio</div>
+          <div class="feat purple">Value at Risk (VaR)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <div class="card-title">Trade Metrics</div>
+        <div class="card-features">
+          <div class="feat green">Win Rate %</div>
+          <div class="feat green">Profit Factor</div>
+          <div class="feat green">Avg Win / Avg Loss</div>
+          <div class="feat green">Total Trades</div>
+          <div class="feat green">Avg Trade Duration</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  EA Factory Dashboard Guideline — เอกสารนี้เป็น Blueprint สำหรับทีม Development &nbsp;·&nbsp; Updated: June 2026
+</footer>
+
+<script>
+  // Animate stat numbers on load
+  document.querySelectorAll('.stat-num').forEach(el => {
+    const target = parseInt(el.textContent);
+    let current = 0;
+    const step = Math.ceil(target / 30);
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current + (el.textContent.includes('+') ? '+' : '');
+      if (current >= target) clearInterval(timer);
+    }, 40);
+  });
+
+  // Intersection observer for fade-in cards
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(16px)';
+    card.style.transition = 'opacity 0.4s ease, transform 0.4s ease, border-color 0.2s';
+    observer.observe(card);
+  });
+</script>
+
+</body>
+</html>
